@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GSD - Asset Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Light theme variables */
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #e9ecef;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --text-muted: #adb5bd;
+            --border-color: #dee2e6;
+            --accent-primary: #0d6efd;
+            --accent-success: #198754;
+            --accent-warning: #ffc107;
+            --accent-danger: #dc3545;
+            --card-bg: #ffffff;
+            --hover-bg: #f1f3f5;
+            --description-color: #0d6efd;
+            --description-bg: rgba(13, 110, 253, 0.1);
+            --input-bg: #ffffff;
+            --modal-bg: #ffffff;
+        }
+
+        [data-theme="dark"] {
+            /* Dark theme variables */
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --text-muted: #656d76;
+            --border-color: #30363d;
+            --accent-primary: #58a6ff;
+            --accent-success: #3fb950;
+            --accent-warning: #d29922;
+            --accent-danger: #f85149;
+            --card-bg: #161b22;
+            --hover-bg: #262c36;
+            --description-color: #79c0ff;
+            --description-bg: rgba(88, 166, 255, 0.1);
+            --input-bg: #21262d;
+            --modal-bg: #161b22;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .header-section {
+            background-color: var(--bg-secondary);
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--bg-tertiary);
+            transition: .4s;
+            border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: var(--accent-primary);
+        }
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        .stat-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        .total { color: var(--accent-primary); }
+        .approved { color: var(--accent-success); }
+        .pending { color: var(--accent-warning); }
+        .rejected { color: var(--accent-danger); }
+        .action-section {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .table-container {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .status-on-service {
+            background-color: rgba(63, 185, 80, 0.2);
+            color: var(--accent-success);
+        }
+        .status-vacant {
+            background-color: rgba(210, 153, 34, 0.2);
+            color: var(--accent-warning);
+        }
+        .status-unserviceable {
+            background-color: rgba(248, 81, 73, 0.2);
+            color: var(--accent-danger);
+        }
+        .action-btn {
+            padding: 8px 12px;
+            margin: 0 3px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+        .view-btn:hover {
+            background-color: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+        .edit-btn:hover {
+            background-color: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+        .delete-btn:hover {
+            background-color: var(--accent-danger);
+            color: white;
+            border-color: var(--accent-danger);
+        }
+        .add-property-btn {
+            background-color: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .add-property-btn:hover {
+            background-color: #4c94e3;
+        }
+        .filter-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        @media (max-width: 992px) {
+            .filter-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        .modal-header {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+        .modal-content {
+            background-color: var(--modal-bg);
+            border: 1px solid var(--border-color);
+        }
+        .modal-body {
+            background-color: var(--modal-bg);
+            color: var(--text-primary);
+        }
+        .form-label {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        .form-control, .form-select {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+        .form-control:focus, .form-select:focus {
+            background-color: var(--input-bg);
+            border-color: var(--accent-primary);
+            color: var(--text-primary);
+            box-shadow: 0 0 0 0.25rem rgba(88, 166, 255, 0.25);
+        }
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 5px;
+            color: white;
+            font-weight: 500;
+            z-index: 9999;
+            display: none;
+        }
+        .notification.success {
+            background-color: var(--accent-success);
+        }
+        .notification.error {
+            background-color: var(--accent-danger);
+        }
+        .property-item {
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px;
+            transition: background-color 0.2s;
+        }
+        .property-item:hover {
+            background-color: var(--hover-bg);
+        }
+        .property-item:last-child {
+            border-bottom: none;
+        }
+        .property-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .property-info {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 15px;
+            flex-grow: 1;
+            width: 100%;
+        }
+        .property-field {
+            display: flex;
+            flex-direction: column;
+        }
+        .field-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+        .field-value {
+            font-weight: 500;
+            font-size: 14px;
+            word-wrap: break-word;
+        }
+        .property-description {
+            margin-bottom: 15px;
+            padding: 12px 15px;
+            border-radius: 6px;
+            background-color: var(--description-bg);
+            border-left: 3px solid var(--description-color);
+            color: var(--description-color);
+            font-size: 14px;
+            line-height: 1.6;
+            font-weight: normal;
+            transition: all 0.2s ease;
+        }
+        .property-description:hover {
+            background-color: rgba(88, 166, 255, 0.15);
+            transform: translateX(3px);
+        }
+        .property-actions {
+            display: flex;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        @media (max-width: 1200px) {
+            .property-info {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        @media (max-width: 768px) {
+            .property-main {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .property-info {
+                grid-template-columns: repeat(2, 1fr);
+                width: 100%;
+            }
+            .property-actions {
+                align-self: flex-end;
+                margin-top: 10px;
+            }
+        }
+        @media (max-width: 480px) {
+            .property-info {
+                grid-template-columns: 1fr;
+            }
+        }
+        .filter-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        .view-details {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .detail-row {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+        .detail-label {
+            font-weight: 600;
+            width: 150px;
+            color: var(--text-primary);
+        }
+        .detail-value {
+            flex-grow: 1;
+            color: var(--text-secondary);
+        }
+        .btn-primary {
+            background-color: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+        .btn-primary:hover {
+            background-color: #4c94e3;
+            border-color: #4c94e3;
+        }
+        .btn-secondary {
+            background-color: var(--bg-tertiary);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+        .btn-secondary:hover {
+            background-color: var(--hover-bg);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+        .btn-danger {
+            background-color: var(--accent-danger);
+            border-color: var(--accent-danger);
+        }
+        .btn-danger:hover {
+            background-color: #da3633;
+            border-color: #da3633;
+        }
+        .modal-footer {
+            background-color: var(--bg-tertiary);
+            border-top: 1px solid var(--border-color);
+        }
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .gallery-image {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s;
+        }
+        .gallery-image:hover {
+            transform: scale(1.05);
+        }
+        .gallery-section {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+        .gallery-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+        .pdf-section {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+        .pdf-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+        .pdf-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .pdf-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            background-color: var(--bg-tertiary);
+            border-radius: 6px;
+            transition: background-color 0.2s;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+        .pdf-item:hover {
+            background-color: var(--hover-bg);
+            color: var(--accent-primary);
+        }
+        .pdf-icon {
+            color: var(--accent-danger);
+            font-size: 18px;
+        }
+        .pdf-name {
+            font-weight: 500;
+        }
+        .upload-section {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+        .upload-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 15px;
+            transition: border-color 0.2s;
+        }
+        .upload-area:hover {
+            border-color: var(--accent-primary);
+        }
+        .upload-area.dragover {
+            border-color: var(--accent-primary);
+            background-color: rgba(88, 166, 255, 0.05);
+        }
+        .upload-icon {
+            font-size: 48px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+        .upload-text {
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+        .file-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background-color: var(--bg-tertiary);
+            border-radius: 6px;
+        }
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .file-icon {
+            color: var(--text-secondary);
+        }
+        .file-name {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        .file-size {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        .file-remove {
+            color: var(--accent-danger);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .file-remove:hover {
+            color: var(--accent-danger);
+        }
+        .action-log {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .log-item {
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .log-item:last-child {
+            border-bottom: none;
+        }
+        .log-time {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+        .log-action {
+            color: var(--text-primary);
+        }
+        .log-action b {
+            color: var(--accent-primary);
+        }
+        .log-action i {
+            color: var(--accent-warning);
+        }
+        .nav-tabs .nav-link {
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+        }
+        .nav-tabs .nav-link.active {
+            color: var(--accent-primary);
+            border-bottom: 2px solid var(--accent-primary);
+            background-color: transparent;
+        }
+        .nav-tabs .nav-link:hover {
+            color: var(--accent-primary);
+            border-bottom: 2px solid var(--accent-primary);
+        }
+        .wide-modal .modal-dialog {
+            max-width: 80%;
+        }
+        @media (max-width: 768px) {
+            .wide-modal .modal-dialog {
+                max-width: 95%;
+                margin: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Header Section -->
+        <div class="header-section">
+            <div class="container">
+                <div class="header-top">
+                    <div>
+                        <h1 class="h3 mb-1">GSD Asset Tracker</h1>                        
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="theme-toggle">
+                            <i class="fas fa-sun"></i>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="themeToggle">
+                                <span class="slider"></span>
+                            </label>
+                            <i class="fas fa-moon"></i>
+                        </div>
+                        <button class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#accountModal">
+                            <i class="fas fa-user-cog me-2"></i> Account
+                        </button>
+                        
+                        <button class="btn btn-light"><i class="fa-solid fa-user-group"></i> Public Page</button>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card">
+                        <div class="stat-number total">7</div>
+                        <div class="stat-label">Total Properties</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card">
+                        <div class="stat-number approved">5</div>
+                        <div class="stat-label">On Service</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card">
+                        <div class="stat-number pending">1</div>
+                        <div class="stat-label">Vacant(PRS)</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card">
+                        <div class="stat-number rejected">1</div>
+                        <div class="stat-label">Unserviceable</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Section -->
+            <div class="action-section">
+                <button class="add-property-btn" data-bs-toggle="modal" data-bs-target="#propertyModal">
+                    <i class="fas fa-plus"></i> Add Property
+                </button>
+                
+                <div class="filter-container">
+                    <div class="filter-item">
+                        <div class="filter-label">Search</div>
+                        <input type="text" class="form-control" id="searchInput" placeholder="Search properties...">
+                    </div>
+                    
+                    <div class="filter-item">
+                        <div class="filter-label">Sort By</div>
+                        <select class="form-select" id="sortOptions">
+                            <option value="newest">Newest to Oldest</option>
+                            <option value="oldest">Oldest to Newest</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-item">
+                        <div class="filter-label">Department</div>
+                        <select class="form-select" id="departmentFilter">
+                            <option value="">All Departments</option>
+                            <option value="General Service Department">General Service Department</option>
+                            <option value="City Mayors Office">City Mayors Office</option>
+                            <option value="City Agriculture Services">City Agriculture Services</option>
+                            <option value="City Health Department">City Health Department</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-item">
+                        <div class="filter-label">Status</div>
+                        <select class="form-select" id="statusFilter">
+                            <option value="">All Status</option>
+                            <option value="on-service">On Service</option>
+                            <option value="vacant">Vacant(PRS)</option>
+                            <option value="unserviceable">Unserviceable</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Property List -->
+            <div class="table-container">
+                <div id="propertyList">
+                    <!-- Property Item 1 -->
+                    <div class="property-item" data-status="on-service" data-department="General Service Department" data-date="2023-01-15" data-images="dell-latitude,office-laptop,laptop-work,laptop-desk">
+                        <div class="property-description">
+                            Office laptop - Dell Latitude 5420 with 16GB RAM and 512GB SSD, currently assigned to John Smith for daily development work.
+                        </div>
+                        <div class="property-main">
+                            <div class="property-info">
+                                <div class="property-field">
+                                    <span class="field-label">Property Tag</span>
+                                    <span class="field-value">TAG001</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Item Number</span>
+                                    <span class="field-value">1001</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Amount</span>
+                                    <span class="field-value">₱1,200</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Department</span>
+                                    <span class="field-value">General Service Department</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Owner</span>
+                                    <span class="field-value">John Smith</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Status</span>
+                                    <span class="field-value">
+                                        <span class="status-badge status-on-service">
+                                            <i class="fas fa-check-circle"></i> ON SERVICE
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="property-actions">
+                                <button class="action-btn view-btn view-property" title="View Property">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="action-btn edit-btn edit-property" title="Edit Property">
+                                    <i class="fas fa-pen-to-square"></i>
+                                </button>
+                                <button class="action-btn delete-btn delete-property" title="Delete Property">
+                                    <i class="fas fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Property Item 2 -->
+                    <div class="property-item" data-status="on-service" data-department="General Service Department" data-date="2023-02-10" data-images="office-chair,ergonomic-chair,meeting-chair,conference-chair">
+                        <div class="property-description">
+                            Meeting room chair - Ergonomic office chair with lumbar support and adjustable height, located in Conference Room B.
+                        </div>
+                        <div class="property-main">
+                            <div class="property-info">
+                                <div class="property-field">
+                                    <span class="field-label">Property Tag</span>
+                                    <span class="field-value">TAG002</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Item Number</span>
+                                    <span class="field-value">1002</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Amount</span>
+                                    <span class="field-value">₱150</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Department</span>
+                                    <span class="field-value">General Service Department</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Owner</span>
+                                    <span class="field-value">Sarah Johnson</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Status</span>
+                                    <span class="field-value">
+                                        <span class="status-badge status-on-service">
+                                            <i class="fas fa-check-circle"></i> ON SERVICE
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="property-actions">
+                                <button class="action-btn view-btn view-property" title="View Property">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="action-btn edit-btn edit-property" title="Edit Property">
+                                    <i class="fas fa-pen-to-square"></i>
+                                </button>
+                                <button class="action-btn delete-btn delete-property" title="Delete Property">
+                                    <i class="fas fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Property Item 3 -->
+                    <div class="property-item" data-status="vacant" data-department="City Mayors Office" data-date="2023-03-05" data-images="epson-projector,office-projector,conference-projector,projector-screen">
+                        <div class="property-description">
+                            Projector - Epson PowerLite 2250U with 5000 lumens, currently available for checkout from City Mayors Office inventory. Last serviced on March 1st, 2023.
+                        </div>
+                        <div class="property-main">
+                            <div class="property-info">
+                                <div class="property-field">
+                                    <span class="field-label">Property Tag</span>
+                                    <span class="field-value">TAG003</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Item Number</span>
+                                    <span class="field-value">1003</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Amount</span>
+                                    <span class="field-value">₱800</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Department</span>
+                                    <span class="field-value">City Mayors Office</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Owner</span>
+                                    <span class="field-value">Michael Chen</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Status</span>
+                                    <span class="field-value">
+                                        <span class="status-badge status-vacant">
+                                            <i class="fas fa-clock"></i> VACANT(PRS)
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="property-actions">
+                                <button class="action-btn view-btn view-property" title="View Property">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="action-btn edit-btn edit-property" title="Edit Property">
+                                    <i class="fas fa-pen-to-square"></i>
+                                </button>
+                                <button class="action-btn delete-btn delete-property" title="Delete Property">
+                                    <i class="fas fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Property Item 4 -->
+                    <div class="property-item" data-status="on-service" data-department="City Agriculture Services" data-date="2023-01-20" data-images="standing-desk,office-desk,adjustable-desk,modern-desk">
+                        <div class="property-description">
+                            Desk - Standing desk with electric height adjustment, assigned to Emily Davis in the City Agriculture Services department. Includes cable management system and monitor arm.
+                        </div>
+                        <div class="property-main">
+                            <div class="property-info">
+                                <div class="property-field">
+                                    <span class="field-label">Property Tag</span>
+                                    <span class="field-value">TAG004</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Item Number</span>
+                                    <span class="field-value">1004</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Amount</span>
+                                    <span class="field-value">₱300</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Department</span>
+                                    <span class="field-value">City Agriculture Services</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Owner</span>
+                                    <span class="field-value">Emily Davis</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Status</span>
+                                    <span class="field-value">
+                                        <span class="status-badge status-on-service">
+                                            <i class="fas fa-check-circle"></i> ON SERVICE
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="property-actions">
+                                <button class="action-btn view-btn view-property" title="View Property">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="action-btn edit-btn edit-property" title="Edit Property">
+                                    <i class="fas fa-pen-to-square"></i>
+                                </button>
+                                <button class="action-btn delete-btn delete-property" title="Delete Property">
+                                    <i class="fas fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Property Item 5 -->
+                    <div class="property-item" data-status="on-service" data-department="City Health Department" data-date="2023-02-15" data-images="hp-printer,office-printer,laser-printer,network-printer">
+                        <div class="property-description">
+                            Printer - HP LaserJet Pro M404n monochrome printer, located in the main City Health Department office. Network-enabled with duplex printing capability.
+                        </div>
+                        <div class="property-main">
+                            <div class="property-info">
+                                <div class="property-field">
+                                    <span class="field-label">Property Tag</span>
+                                    <span class="field-value">TAG005</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Item Number</span>
+                                    <span class="field-value">1005</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Amount</span>
+                                    <span class="field-value">₱450</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Department</span>
+                                    <span class="field-value">City Health Department</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Owner</span>
+                                    <span class="field-value">Robert Wilson</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Status</span>
+                                    <span class="field-value">
+                                        <span class="status-badge status-on-service">
+                                            <i class="fas fa-check-circle"></i> ON SERVICE
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="property-actions">
+                                <button class="action-btn view-btn view-property" title="View Property">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="action-btn edit-btn edit-property" title="Edit Property">
+                                    <i class="fas fa-pen-to-square"></i>
+                                </button>
+                                <button class="action-btn delete-btn delete-property" title="Delete Property">
+                                    <i class="fas fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Property Item 6 -->
+                    <div class="property-item" data-status="on-service" data-department="General Service Department" data-date="2023-01-30" data-images="polycom-phone,conference-phone,office-phone,voip-phone">
+                        <div class="property-description">
+                            Conference phone - Polycom SoundStation IP 7000 with expansion microphones, installed in the main conference room for executive meetings.
+                        </div>
+                        <div class="property-main">
+                            <div class="property-info">
+                                <div class="property-field">
+                                    <span class="field-label">Property Tag</span>
+                                    <span class="field-value">TAG006</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Item Number</span>
+                                    <span class="field-value">1006</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Amount</span>
+                                    <span class="field-value">₱350</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Department</span>
+                                    <span class="field-value">General Service Department</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Owner</span>
+                                    <span class="field-value">Lisa Anderson</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Status</span>
+                                    <span class="field-value">
+                                        <span class="status-badge status-on-service">
+                                            <i class="fas fa-check-circle"></i> ON SERVICE
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="property-actions">
+                                <button class="action-btn view-btn view-property" title="View Property">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="action-btn edit-btn edit-property" title="Edit Property">
+                                    <i class="fas fa-pen-to-square"></i>
+                                </button>
+                                <button class="action-btn delete-btn delete-property" title="Delete Property">
+                                    <i class="fas fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Property Item 7 - Unserviceable -->
+                    <div class="property-item" data-status="unserviceable" data-department="General Service Department" data-date="2022-11-10" data-images="netgear-router,wireless-router,office-router,network-router">
+                        <div class="property-description">
+                            Wireless router - Netgear Nighthawk AC1900, failed power supply unit. Awaiting replacement parts. Currently stored in General Service Department equipment room for repair or disposal.
+                        </div>
+                        <div class="property-main">
+                            <div class="property-info">
+                                <div class="property-field">
+                                    <span class="field-label">Property Tag</span>
+                                    <span class="field-value">TAG007</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Item Number</span>
+                                    <span class="field-value">1007</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Amount</span>
+                                    <span class="field-value">₱200</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Department</span>
+                                    <span class="field-value">General Service Department</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Owner</span>
+                                    <span class="field-value">David Brown</span>
+                                </div>
+                                <div class="property-field">
+                                    <span class="field-label">Status</span>
+                                    <span class="field-value">
+                                        <span class="status-badge status-unserviceable">
+                                            <i class="fas fa-times-circle"></i> UNSERVICEABLE
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="property-actions">
+                                <button class="action-btn view-btn view-property" title="View Property">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="action-btn edit-btn edit-property" title="Edit Property">
+                                    <i class="fas fa-pen-to-square"></i>
+                                </button>
+                                <button class="action-btn delete-btn delete-property" title="Delete Property">
+                                    <i class="fas fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Property Modal (Add/Edit) -->
+    <div class="modal fade wide-modal" id="propertyModal" tabindex="-1" aria-labelledby="propertyModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="propertyModalLabel">Add Property</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="propertyForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="propertyTag" class="form-label">Property Tag</label>
+                                    <input type="text" class="form-control" id="propertyTag" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="itemNumber" class="form-label">Item Number</label>
+                                    <input type="text" class="form-control" id="itemNumber" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="amount" class="form-label">Amount</label>
+                                    <input type="text" class="form-control" id="amount" placeholder="₱0.00" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="department" class="form-label">Department</label>
+                                    <select class="form-select" id="department" required>
+                                        <option value="">Select Department</option>
+                                        <option value="General Service Department">General Service Department</option>
+                                        <option value="City Mayors Office">City Mayors Office</option>
+                                        <option value="City Agriculture Services">City Agriculture Services</option>
+                                        <option value="City Health Department">City Health Department</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="owner" class="form-label">Owner</label>
+                                    <input type="text" class="form-control" id="owner" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="status" class="form-label">Status</label>
+                                    <select class="form-select" id="status" required>
+                                        <option value="on-service">On Service</option>
+                                        <option value="vacant">Vacant(PRS)</option>
+                                        <option value="unserviceable">Unserviceable</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="description" class="form-label">Description</label>
+                                    <textarea class="form-control" id="description" rows="3" required></textarea>
+                                </div>
+                                
+                                <!-- Photo Upload Section -->
+                                <div class="upload-section">
+                                    <div class="upload-title">Property Photos</div>
+                                    <div class="upload-area" id="photoUploadArea">
+                                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                                        <div class="upload-text">Drag & drop photos here or click to browse</div>
+                                        <input type="file" id="photoUpload" class="d-none" accept="image/*" multiple>
+                                    </div>
+                                    <div class="file-list" id="photoList"></div>
+                                </div>
+                                
+                                <!-- File Upload Section -->
+                                <div class="upload-section">
+                                    <div class="upload-title">Supporting Documents</div>
+                                    <div class="upload-area" id="fileUploadArea">
+                                        <i class="fas fa-file-upload upload-icon"></i>
+                                        <div class="upload-text">Drag & drop files here or click to browse</div>
+                                        <input type="file" id="fileUpload" class="d-none" multiple>
+                                    </div>
+                                    <div class="file-list" id="fileList"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveProperty">Save Property</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Property Modal -->
+    <div class="modal fade" id="viewPropertyModal" tabindex="-1" aria-labelledby="viewPropertyModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="viewPropertyModalLabel">Property Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="view-details">
+                        <div class="detail-row">
+                            <div class="detail-label">Property Tag:</div>
+                            <div class="detail-value" id="viewPropertyTag"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Item Number:</div>
+                            <div class="detail-value" id="viewItemNumber"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Description:</div>
+                            <div class="detail-value" id="viewDescription"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Amount:</div>
+                            <div class="detail-value" id="viewAmount"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Department:</div>
+                            <div class="detail-value" id="viewDepartment"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Owner:</div>
+                            <div class="detail-value" id="viewOwner"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Status:</div>
+                            <div class="detail-value" id="viewStatus"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="gallery-section">
+                        <div class="gallery-title">Property Images</div>
+                        <div class="image-gallery" id="imageGallery">
+                            <!-- Images will be dynamically loaded here -->
+                        </div>
+                    </div>
+                    
+                    <div class="pdf-section">
+                        <div class="pdf-title">Related Documents</div>
+                        <div class="pdf-list" id="pdfList">
+                            <!-- PDFs will be dynamically loaded here -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Settings Modal -->
+    <div class="modal fade" id="accountModal" tabindex="-1" aria-labelledby="accountModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="accountModalLabel">Account Settings</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <ul class="nav nav-tabs" id="accountTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="password-tab" data-bs-toggle="tab" data-bs-target="#password" type="button" role="tab" aria-controls="password" aria-selected="true">Change Password</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="logs-tab" data-bs-toggle="tab" data-bs-target="#logs" type="button" role="tab" aria-controls="logs" aria-selected="false">Action Log</button>
+                        </li>
+                    </ul>
+                    <div class="tab-content" id="accountTabContent">
+                        <div class="tab-pane fade show active" id="password" role="tabpanel" aria-labelledby="password-tab">
+                            <form id="passwordForm">
+                                <div class="mb-3">
+                                    <label for="currentPassword" class="form-label">Current Password</label>
+                                    <input type="password" class="form-control" id="currentPassword" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="newPassword" class="form-label">New Password</label>
+                                    <input type="password" class="form-control" id="newPassword" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                                    <input type="password" class="form-control" id="confirmPassword" required>
+                                </div>
+                                <button type="button" class="btn btn-primary" id="changePassword">Change Password</button>
+                            </form>
+                        </div>
+                        <div class="tab-pane fade" id="logs" role="tabpanel" aria-labelledby="logs-tab">
+                            <div class="action-log">
+                                <div class="log-item">
+                                    <div class="log-time">2023-06-15 14:30:22</div>
+                                    <div class="log-action">User <b>Deleted Item Number:1001</b> - Office Laptop Dell 490</div>
+                                </div>
+                                <div class="log-item">
+                                    <div class="log-time">2023-06-15 10:15:47</div>
+                                    <div class="log-action">User <b>Updated Item Number:1003</b> Description to <i>5000 lumens to 5500 lumens</i></div>
+                                </div>
+                                <div class="log-item">
+                                    <div class="log-time">2023-06-14 16:45:33</div>
+                                    <div class="log-action">User <b>Added Item Number:1008</b> - Standing Desk with electric height adjustment</div>
+                                </div>
+                                <div class="log-item">
+                                    <div class="log-time">2023-06-14 09:20:18</div>
+                                    <div class="log-action">User <b>Updated Item Number:1005</b> Owner to <i>Robert Wilson to Maria Garcia</i></div>
+                                </div>
+                                <div class="log-item">
+                                    <div class="log-time">2023-06-13 13:55:42</div>
+                                    <div class="log-action">User <b>Updated Item Number:1007</b> Status to <i>Unserviceable to On Service</i></div>
+                                </div>
+                                <div class="log-item">
+                                    <div class="log-time">2023-06-12 11:30:15</div>
+                                    <div class="log-action">User <b>Deleted Item Number:1004</b> - Standing Desk</div>
+                                </div>
+                                <div class="log-item">
+                                    <div class="log-time">2023-06-11 15:40:28</div>
+                                    <div class="log-action">User <b>Updated Item Number:1002</b> Amount to <i>₱150 to ₱180</i></div>
+                                </div>
+                                <div class="log-item">
+                                    <div class="log-time">2023-06-10 10:05:33</div>
+                                    <div class="log-action">User <b>Added Item Number:1009</b> - Conference Phone Polycom SoundStation</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="deleteModalLabel">Confirm Delete</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to delete this property? This action cannot be undone.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="confirmDelete">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            let editingItem = null;
+            let deleteItem = null;
+            
+            // Theme toggle functionality
+            const themeToggle = document.getElementById('themeToggle');
+            const currentTheme = localStorage.getItem('theme') || 'light';
+            
+            if (currentTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                themeToggle.checked = true;
+            }
+            
+            themeToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+            });
+
+            // Show notification
+            function showNotification(message, type) {
+                const notification = $('#notification');
+                notification.text(message);
+                notification.removeClass('success error').addClass(type);
+                notification.fadeIn();
+                
+                setTimeout(function() {
+                    notification.fadeOut();
+                }, 3000);
+            }
+
+            // Update statistics
+            function updateStatistics() {
+                const totalItems = $('.property-item').length;
+                const onServiceItems = $('.property-item[data-status="on-service"]').length;
+                const vacantItems = $('.property-item[data-status="vacant"]').length;
+                const unserviceableItems = $('.property-item[data-status="unserviceable"]').length;
+                
+                $('.stat-number.total').text(totalItems);
+                $('.stat-number.approved').text(onServiceItems);
+                $('.stat-number.pending').text(vacantItems);
+                $('.stat-number.rejected').text(unserviceableItems);
+            }
+
+            // Get status class and icon
+            function getStatusInfo(status) {
+                let statusClass, statusText, statusIcon;
+                
+                if (status === 'on-service') {
+                    statusClass = 'status-on-service';
+                    statusText = 'ON SERVICE';
+                    statusIcon = 'fas fa-check-circle';
+                } else if (status === 'vacant') {
+                    statusClass = 'status-vacant';
+                    statusText = 'VACANT(PRS)';
+                    statusIcon = 'fas fa-clock';
+                } else {
+                    statusClass = 'status-unserviceable';
+                    statusText = 'UNSERVICEABLE';
+                    statusIcon = 'fas fa-times-circle';
+                }
+                
+                return { statusClass, statusText, statusIcon };
+            }
+
+            // Apply filters
+            function applyFilters() {
+                const departmentFilter = $('#departmentFilter').val();
+                const statusFilter = $('#statusFilter').val();
+                
+                $('.property-item').each(function() {
+                    const itemDepartment = $(this).data('department');
+                    const itemStatus = $(this).data('status');
+                    
+                    let showItem = true;
+                    
+                    if (departmentFilter && itemDepartment !== departmentFilter) {
+                        showItem = false;
+                    }
+                    
+                    if (statusFilter && itemStatus !== statusFilter) {
+                        showItem = false;
+                    }
+                    
+                    if (showItem) {
+                        $(this).show();
+                    } else {
+                        $(this).hide();
+                    }
+                });
+            }
+
+            // File upload functionality
+            function setupFileUpload(uploadAreaId, inputId, listId) {
+                const uploadArea = $(`#${uploadAreaId}`);
+                const fileInput = $(`#${inputId}`);
+                const fileList = $(`#${listId}`);
+                
+                uploadArea.on('click', function() {
+                    fileInput.click();
+                });
+                
+                uploadArea.on('dragover', function(e) {
+                    e.preventDefault();
+                    uploadArea.addClass('dragover');
+                });
+                
+                uploadArea.on('dragleave', function() {
+                    uploadArea.removeClass('dragover');
+                });
+                
+                uploadArea.on('drop', function(e) {
+                    e.preventDefault();
+                    uploadArea.removeClass('dragover');
+                    
+                    const files = e.originalEvent.dataTransfer.files;
+                    handleFiles(files, fileList);
+                });
+                
+                fileInput.on('change', function() {
+                    const files = this.files;
+                    handleFiles(files, fileList);
+                });
+            }
+            
+            function handleFiles(files, fileList) {
+                fileList.empty();
+                
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const fileSize = (file.size / 1024).toFixed(2) + ' KB';
+                    
+                    const fileItem = $(`
+                        <div class="file-item">
+                            <div class="file-info">
+                                <i class="fas fa-file file-icon"></i>
+                                <div>
+                                    <div class="file-name">${file.name}</div>
+                                    <div class="file-size">${fileSize}</div>
+                                </div>
+                            </div>
+                            <i class="fas fa-times file-remove"></i>
+                        </div>
+                    `);
+                    
+                    fileList.append(fileItem);
+                }
+            }
+
+            // Initialize file uploads
+            setupFileUpload('photoUploadArea', 'photoUpload', 'photoList');
+            setupFileUpload('fileUploadArea', 'fileUpload', 'fileList');
+
+            // Add Property
+            $('#saveProperty').click(function() {
+                const propertyTag = $('#propertyTag').val();
+                const itemNumber = $('#itemNumber').val();
+                const description = $('#description').val();
+                const amount = $('#amount').val();
+                const department = $('#department').val();
+                const owner = $('#owner').val();
+                const status = $('#status').val();
+                
+                if (!propertyTag || !itemNumber || !description || !amount || !department || !owner) {
+                    showNotification('Please fill in all fields', 'error');
+                    return;
+                }
+                
+                const statusInfo = getStatusInfo(status);
+                const currentDate = new Date().toISOString().split('T')[0];
+                
+                if (editingItem) {
+                    // Update existing item
+                    $(editingItem).attr('data-status', status);
+                    $(editingItem).attr('data-department', department);
+                    
+                    $(editingItem).find('.property-description').text(description);
+                    $(editingItem).find('.field-value').eq(0).text(propertyTag);
+                    $(editingItem).find('.field-value').eq(1).text(itemNumber);
+                    $(editingItem).find('.field-value').eq(2).text(amount);
+                    $(editingItem).find('.field-value').eq(3).text(department);
+                    $(editingItem).find('.field-value').eq(4).text(owner);
+                    $(editingItem).find('.status-badge').removeClass().addClass(`status-badge ${statusInfo.statusClass}`);
+                    $(editingItem).find('.status-badge').html(`<i class="${statusInfo.statusIcon}"></i> ${statusInfo.statusText}`);
+                    
+                    editingItem = null;
+                    showNotification('Property updated successfully', 'success');
+                } else {
+                    // Generate image seeds based on property tag
+                    const imageSeeds = `${propertyTag.toLowerCase()}1,${propertyTag.toLowerCase()}2,${propertyTag.toLowerCase()}3,${propertyTag.toLowerCase()}4`;
+                    
+                    // Add new item
+                    const newItem = `
+                        <div class="property-item" data-status="${status}" data-department="${department}" data-date="${currentDate}" data-images="${imageSeeds}">
+                            <div class="property-description">
+                                ${description}
+                            </div>
+                            <div class="property-main">
+                                <div class="property-info">
+                                    <div class="property-field">
+                                        <span class="field-label">Property Tag</span>
+                                        <span class="field-value">${propertyTag}</span>
+                                    </div>
+                                    <div class="property-field">
+                                        <span class="field-label">Item Number</span>
+                                        <span class="field-value">${itemNumber}</span>
+                                    </div>
+                                    <div class="property-field">
+                                        <span class="field-label">Amount</span>
+                                        <span class="field-value">${amount}</span>
+                                    </div>
+                                    <div class="property-field">
+                                        <span class="field-label">Department</span>
+                                        <span class="field-value">${department}</span>
+                                    </div>
+                                    <div class="property-field">
+                                        <span class="field-label">Owner</span>
+                                        <span class="field-value">${owner}</span>
+                                    </div>
+                                    <div class="property-field">
+                                        <span class="field-label">Status</span>
+                                        <span class="field-value">
+                                            <span class="status-badge ${statusInfo.statusClass}">
+                                                <i class="${statusInfo.statusIcon}"></i> ${statusInfo.statusText}
+                                            </span>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="property-actions">
+                                    <button class="action-btn view-btn view-property" title="View Property">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="action-btn edit-btn edit-property" title="Edit Property">
+                                        <i class="fas fa-pen-to-square"></i>
+                                    </button>
+                                    <button class="action-btn delete-btn delete-property" title="Delete Property">
+                                        <i class="fas fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    $('#propertyList').append(newItem);
+                    showNotification('Property added successfully', 'success');
+                }
+                
+                // Reset form and close modal
+                $('#propertyForm')[0].reset();
+                $('#photoList').empty();
+                $('#fileList').empty();
+                $('#propertyModal').modal('hide');
+                
+                // Update statistics and apply filters
+                updateStatistics();
+                applyFilters();
+            });
+
+            // View Property
+            $(document).on('click', '.view-property', function() {
+                const item = $(this).closest('.property-item');
+                const fields = item.find('.field-value');
+                const imageSeeds = item.data('images').split(',');
+                
+                $('#viewPropertyTag').text(fields.eq(0).text());
+                $('#viewItemNumber').text(fields.eq(1).text());
+                $('#viewDescription').text(item.find('.property-description').text());
+                $('#viewAmount').text(fields.eq(2).text());
+                $('#viewDepartment').text(fields.eq(3).text());
+                $('#viewOwner').text(fields.eq(4).text());
+                $('#viewStatus').html(fields.eq(5).html());
+                
+                // Clear and populate image gallery
+                $('#imageGallery').empty();
+                for(i=1;i<=4;i++) {                    
+                    const imageUrl = `img/${i}.jpg`;
+                    $('#imageGallery').append(`<img src="${imageUrl}" alt="Property Image" class="gallery-image">`);
+                }
+                
+                // Clear and populate PDF list
+                $('#pdfList').empty();
+                const pdfs = [
+                    { name: "Purchase Order 123-321", url: "https://www.adobe.com/support/products/enterprise/knowledgecenter/media/c4611_sample_explain.pdf" },
+                    { name: "RIS-25-05-12345", url: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf" },
+                    { name: "Obligation Req No. 4023", url: "https://www.learningcontainer.com/wp-content/uploads/2019/09/sample-pdf-file.pdf" },
+                    { name: "Inspection Report (P1023)", url: "https://www.africau.edu/images/default/sample.pdf" },
+                    { name: "Delivery Report & Supporting Docs.", url: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf" }
+                ];
+                
+                pdfs.forEach(pdf => {
+                    $('#pdfList').append(`
+                        <a href="${pdf.url}" target="_blank" class="pdf-item">
+                            <i class="fas fa-file-pdf pdf-icon"></i>
+                            <span class="pdf-name">${pdf.name}</span>
+                        </a>
+                    `);
+                });
+                
+                $('#viewPropertyModal').modal('show');
+            });
+
+            // Edit Property
+            $(document).on('click', '.edit-property', function() {
+                editingItem = $(this).closest('.property-item');
+                const fields = editingItem.find('.field-value');
+                
+                $('#propertyTag').val(fields.eq(0).text());
+                $('#itemNumber').val(fields.eq(1).text());
+                $('#description').val(editingItem.find('.property-description').text());
+                $('#amount').val(fields.eq(2).text());
+                $('#department').val(fields.eq(3).text());
+                $('#owner').val(fields.eq(4).text());
+                
+                const statusText = editingItem.find('.status-badge').text().trim();
+                if (statusText === 'ON SERVICE') {
+                    $('#status').val('on-service');
+                } else if (statusText === 'VACANT(PRS)') {
+                    $('#status').val('vacant');
+                } else {
+                    $('#status').val('unserviceable');
+                }
+                
+                $('#propertyModalLabel').text('Edit Property');
+                $('#propertyModal').modal('show');
+            });
+
+            // Delete Property
+            $(document).on('click', '.delete-property', function() {
+                deleteItem = $(this).closest('.property-item');
+                $('#deleteModal').modal('show');
+            });
+
+            $('#confirmDelete').click(function() {
+                if (deleteItem) {
+                    deleteItem.remove();
+                    deleteItem = null;
+                    showNotification('Property deleted successfully', 'success');
+                    updateStatistics();
+                }
+                $('#deleteModal').modal('hide');
+            });
+
+            // Change Password
+            $('#changePassword').click(function() {
+                const currentPassword = $('#currentPassword').val();
+                const newPassword = $('#newPassword').val();
+                const confirmPassword = $('#confirmPassword').val();
+                
+                if (!currentPassword || !newPassword || !confirmPassword) {
+                    showNotification('Please fill in all fields', 'error');
+                    return;
+                }
+                
+                if (newPassword !== confirmPassword) {
+                    showNotification('New passwords do not match', 'error');
+                    return;
+                }
+                
+                // In a real application, you would send this data to the server
+                showNotification('Password changed successfully', 'success');
+                $('#passwordForm')[0].reset();
+            });
+
+            // Search functionality
+            $('#searchInput').on('keyup', function() {
+                const value = $(this).val().toLowerCase();
+                $('.property-item').filter(function() {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                });
+            });
+
+            // Sort functionality
+            $('#sortOptions').on('change', function() {
+                const sortBy = $(this).val();
+                const container = $('#propertyList');
+                const items = $('.property-item').get();
+                
+                items.sort(function(a, b) {
+                    if (sortBy === 'newest') {
+                        const dateA = new Date($(a).data('date'));
+                        const dateB = new Date($(b).data('date'));
+                        return dateB - dateA;
+                    } else if (sortBy === 'oldest') {
+                        const dateA = new Date($(a).data('date'));
+                        const dateB = new Date($(b).data('date'));
+                        return dateA - dateB;
+                    }
+                });
+                
+                $.each(items, function(i, item) {
+                    container.append(item);
+                });
+            });
+
+            // Department filter
+            $('#departmentFilter').on('change', function() {
+                applyFilters();
+            });
+
+            // Status filter
+            $('#statusFilter').on('change', function() {
+                applyFilters();
+            });
+
+            // Reset modal when closed
+            $('#propertyModal').on('hidden.bs.modal', function() {
+                $('#propertyForm')[0].reset();
+                $('#photoList').empty();
+                $('#fileList').empty();
+                $('#propertyModalLabel').text('Add Property');
+                editingItem = null;
+            });
+        });
+    </script>
+</body>
+</html>
